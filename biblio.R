@@ -54,4 +54,44 @@ ringkasancochran$MostRelSources
 ringkasanslovin$MostRelSources
 
 
+# Population size and margin of error
+N <- 1000
+e <- 0.05
 
+# Replace these with the actual simulation values
+p_values <- c(0.5, 0.7, 0.95)
+confidence_levels <- c(0.90, 0.95, 0.99)
+
+# Slovin sample size
+n_slovin <- N / (1 + N * e^2)
+
+# Create comparison table
+comparison <- expand.grid(p = p_values,  CI = confidence_levels)
+
+# Calculate Z-score
+comparison$Z <- qnorm(1 - (1 - comparison$CI)/ 2)
+
+# Cochran sample size with FPC
+comparison$Cochran <- with(comparison,
+  (N * Z^2 * p * (1 - p)) /(e^2 * (N - 1) + Z^2 * p * (1 - p))
+)
+
+# Slovin 
+comparison$Slovin <- n_slovin
+
+# Calculate differences
+comparison$Difference <- comparison$Cochran - comparison$Slovin
+
+comparison$Absolute_Difference <- abs(comparison$Difference)
+
+comparison$Relative_Difference <- 100 * comparison$Difference/ comparison$Slovin
+
+# Round sample sizes 
+comparison$Cochran_Ceiling <- ceiling(comparison$Cochran)
+
+comparison$Slovin_Ceiling <- ceiling(comparison$Slovin)
+
+# Display results
+comparison <- comparison[order(comparison$CI, comparison$p),]
+
+comparison[c(4,6),]
